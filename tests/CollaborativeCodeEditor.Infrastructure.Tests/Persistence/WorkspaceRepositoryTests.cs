@@ -1,3 +1,4 @@
+
 using CollaborativeCodeEditor.Domain.Users;
 using CollaborativeCodeEditor.Domain.Workspaces;
 using CollaborativeCodeEditor.Infrastructure.Persistence.Repositories;
@@ -18,8 +19,9 @@ public sealed class WorkspaceRepositoryTests
     [Fact]
     public async Task AddAsync_ShouldPersistWorkspace()
     {
-        var repository =
-            new WorkspaceRepository(_database.DbContext);
+        await using var dbContext = _database.CreateDbContext();
+
+        var repository = new WorkspaceRepository(dbContext);
 
         var workspaceId = WorkspaceId.New();
         var ownerId = new UserId(Guid.NewGuid());
@@ -33,7 +35,7 @@ public sealed class WorkspaceRepositoryTests
 
         await repository.AddAsync(workspace);
 
-        await _database.DbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync();
 
         var result = await repository.GetByIdAsync(workspaceId);
 

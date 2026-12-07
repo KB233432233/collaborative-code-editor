@@ -10,6 +10,7 @@ using CollaborativeCodeEditor.Application.Documents.Ports;
 using CollaborativeCodeEditor.Application.Common.Time;
 using CollaborativeCodeEditor.Application.Common.Events;
 using CollaborativeCodeEditor.Infrastructure.Common.Events;
+using Microsoft.Extensions.Options;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -87,8 +88,18 @@ public static class DependencyInjection
             IIdentityService,
             IdentityService>();
 
-        services.Configure<JwtOptions>(
-            configuration.GetSection(JwtOptions.SectionName));
+        services
+            .AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(
+                options =>
+                    !string.IsNullOrWhiteSpace(options.Issuer) &&
+                    !string.IsNullOrWhiteSpace(options.Audience) &&
+                    !string.IsNullOrWhiteSpace(options.SecretKey) &&
+                    options.SecretKey.Length >= 32 &&
+                    options.ExpirationMinutes > 0,
+                "JWT configuration is invalid.")
+            .ValidateOnStart();
 
         // services.AddScoped<JwtTokenService>();
         services.AddScoped<ITokenService, JwtTokenService>();

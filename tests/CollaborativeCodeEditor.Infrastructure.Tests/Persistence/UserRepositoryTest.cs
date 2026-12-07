@@ -20,8 +20,9 @@ public sealed class UserRepositoryTests
     [Fact]
     public async Task AddAsync_ShouldPersistUser()
     {
+        await using var dbContext = _database.CreateDbContext();
         var repository =
-            new UserRepository(_database.DbContext);
+            new UserRepository(dbContext);
 
         var userId = new UserId(Guid.NewGuid());
         var email = UniqueEmail();
@@ -33,7 +34,7 @@ public sealed class UserRepositoryTests
 
         await repository.AddAsync(user);
 
-        await _database.DbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync();
 
         var result = await repository.GetByIdAsync(userId);
 

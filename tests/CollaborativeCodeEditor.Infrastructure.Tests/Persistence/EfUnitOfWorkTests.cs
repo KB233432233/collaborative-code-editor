@@ -1,5 +1,7 @@
 using CollaborativeCodeEditor.Application.Common.Events;
+using CollaborativeCodeEditor.Domain.Users;
 using CollaborativeCodeEditor.Domain.Workspaces;
+// using CollaborativeCodeEditor.Domain.Workspaces;
 using CollaborativeCodeEditor.Infrastructure.Persistence;
 using Xunit;
 
@@ -8,6 +10,8 @@ namespace CollaborativeCodeEditor.Infrastructure.Tests.Persistence;
 public sealed class EfUnitOfWorkTests : IClassFixture<TestDatabase>
 {
     private readonly TestDatabase _database;
+
+
 
     public EfUnitOfWorkTests(TestDatabase database)
     {
@@ -20,13 +24,19 @@ public sealed class EfUnitOfWorkTests : IClassFixture<TestDatabase>
         // Arrange
         var dispatcher = new RecordingDomainEventDispatcher();
 
+        await using var dbContext = _database.CreateDbContext();
+
         var unitOfWork = new EfUnitOfWork(
-            _database.DbContext,
+            dbContext,
             dispatcher);
+
+        // var unitOfWork = new EfUnitOfWork(
+        //     _database.DbContext,
+        //     dispatcher);
 
         var workspace = CreateWorkspaceWithDomainEvent();
 
-        _database.DbContext.Workspaces.Add(workspace);
+        dbContext.Workspaces.Add(workspace);
 
         // Act
         await unitOfWork.SaveChangesAsync();
@@ -42,16 +52,22 @@ public sealed class EfUnitOfWorkTests : IClassFixture<TestDatabase>
         // Arrange
         var dispatcher = new RecordingDomainEventDispatcher();
 
+        await using var dbContext = _database.CreateDbContext();
+
         var unitOfWork = new EfUnitOfWork(
-            _database.DbContext,
+            dbContext,
             dispatcher);
+
+        // var unitOfWork = new EfUnitOfWork(
+        //     _database.DbContext,
+        //     dispatcher);
 
         var workspace = CreateWorkspaceWithDomainEvent();
 
         // Act
         await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            _database.DbContext.Workspaces.Add(workspace);
+            dbContext.Workspaces.Add(workspace);
 
             await unitOfWork.SaveChangesAsync();
 
@@ -73,16 +89,22 @@ public sealed class EfUnitOfWorkTests : IClassFixture<TestDatabase>
         // Arrange
         var dispatcher = new RecordingDomainEventDispatcher();
 
+        await using var dbContext = _database.CreateDbContext();
+
         var unitOfWork = new EfUnitOfWork(
-            _database.DbContext,
+            dbContext,
             dispatcher);
+
+        // var unitOfWork = new EfUnitOfWork(
+        //     _database.DbContext,
+        //     dispatcher);
 
         var workspace = CreateWorkspaceWithDomainEvent();
 
         // Act
         async Task<bool> FailingTransaction()
         {
-            _database.DbContext.Workspaces.Add(workspace);
+            dbContext.Workspaces.Add(workspace);
 
             await unitOfWork.SaveChangesAsync();
 
@@ -100,8 +122,10 @@ public sealed class EfUnitOfWorkTests : IClassFixture<TestDatabase>
 
     private static Workspace CreateWorkspaceWithDomainEvent()
     {
-        // Use the same Workspace factory and arguments
-        // used by your existing Workspace domain tests.
-        throw new NotImplementedException();
+        return Workspace.Create(
+            WorkspaceId.New(),
+            WorkspaceName.Create("Test Workspace"),
+            UserId.New(),
+            DateTimeOffset.UtcNow);
     }
 }

@@ -35,6 +35,10 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+
 app.MapCreateWorkspace();
 
 app.MapRegisterNewUser();
@@ -48,9 +52,6 @@ app.MapCreateDocument();
 app.MapGetDocument();
 
 app.MapUpdateDocument();
-
-app.UseAuthentication();
-app.UseAuthorization();
 
 // app.UseSwagger();
 // app.UseSwaggerUI();
